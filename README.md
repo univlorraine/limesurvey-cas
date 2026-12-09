@@ -9,8 +9,9 @@ If this plugin is activated, you can force local authentication (e.g. to connect
 
 ## How to install and configure limesurvey-cas
 
-1. Copy the AuthCAS directory into the directory "/plugins" of your limesurvey instance
-2. If you want to automatically create users when first connected, you need to define the default permissions in the 'config' array of the file /application/config/config.php
+1. Clone this repository and run `composer install` in it
+2. Copy the AuthCAS directory into the directory "/plugins" of your limesurvey instance
+3. If you want to automatically create users when first connected, you need to define the default permissions in the 'config' array of the file /application/config/config.php
 
          ```
          'auth_cas_autocreate_permissions' => array(
@@ -21,12 +22,9 @@ If this plugin is activated, you can force local authentication (e.g. to connect
                  'limespired'
          ),
          ```
-3. Go to "plugins" in the admin interface of LimeSurvey. Configure the plugin. The following settings are **required**, CAS authentication stays disabled (and an error is logged) until they are set:
-   - `serviceBaseUrl`: the public base URL of your LimeSurvey instance, e.g. `https://survey.example.org`. It is used to build the CAS service URL instead of the HTTP `Host` header (CVE-2022-39369).
-   - `casCACert`: path to the CA certificate (bundle) used to validate the certificate of the CAS server, e.g. `/etc/ssl/certs/ca-certificates.crt` (Debian/Ubuntu) or `/etc/pki/tls/certs/ca-bundle.crt` (RHEL).
-
+4. Go to "plugins" in the admin interface of LimeSurvey. Configure the plugin. 
    If you choose to auto-create users, you can add a filter to determine who has the right to connect without a previously created account.
-4. When you're done, click on activate. Once done, it won't be possible to authenticate by another mechanism unless you use the specific url ls_url/index.php/admin/authentication/sa/login?noAuthCAS=true.
+5. When you're done, click on activate. Once done, it won't be possible to authenticate by another mechanism unless you use the specific url ls_url/index.php/admin/authentication/sa/login?noAuthCAS=true.
 
 ## How to avoid sending password when creating new user
 

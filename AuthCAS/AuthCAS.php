@@ -46,14 +46,9 @@ class AuthCAS extends AuthPluginBase
             'options' => array("1.0" => "CAS_VERSION_1_0", "2.0" => "CAS_VERSION_2_0", "3.0" => "CAS_VERSION_3_0", "S1" => "SAML_VERSION_1_1"),
             'default' => "2.0",
         ),
-        'serviceBaseUrl' => array(
-            'type' => 'string',
-            'label' => 'Base URL of this LimeSurvey instance (e.g. https://survey.example.org). Required: prevents CAS ticket theft through a forged Host header',
-            'default' => '',
-        ),
         'casCACert' => array(
             'type' => 'string',
-            'label' => 'Path to the CA certificate (bundle) used to validate the CAS server certificate (e.g. /etc/ssl/certs/ca-certificates.crt). Required',
+            'label' => 'Path to the CA certificate (bundle) used to validate the CAS server certificate (e.g. /etc/ssl/certs/ca-certificates.crt)',
             'default' => '',
         ),
         'autoGrantCasPermission' => array(
@@ -510,7 +505,8 @@ class AuthCAS extends AuthPluginBase
             return true;
         }
         $cas_host = $this->get('casAuthServer');
-        $service_base_url = trim((string) $this->get('serviceBaseUrl'));
+        $parsed_url = parse_url(App()->getController()->createAbsoluteUrl(''));
+        $service_base_url = $parsed_url['scheme']."://".$parsed_url["host"];
         $ca_cert = trim((string) $this->get('casCACert'));
         if (empty($cas_host)) {
             return false;
@@ -519,8 +515,8 @@ class AuthCAS extends AuthPluginBase
             $this->log('CAS authentication disabled: "serviceBaseUrl" setting is missing or invalid', CLogger::LEVEL_ERROR);
             return false;
         }
-        if (empty($ca_cert) || !is_readable($ca_cert)) {
-            $this->log('CAS authentication disabled: "casCACert" setting is missing or the file is not readable', CLogger::LEVEL_ERROR);
+        if (!empty($ca_cert) && !is_readable($ca_cert)) {
+            $this->log('CAS authentication disabled: "casCACert" file is not readable', CLogger::LEVEL_ERROR);
             return false;
         }
         // Initialize phpCAS (service_base_url avoids building the service URL from the Host header : CVE-2022-39369)
@@ -533,7 +529,11 @@ class AuthCAS extends AuthPluginBase
             false
         );
         // validate the SSL certificate of the CAS server
-        phpCAS::setCasServerCACert($ca_cert, true);
+        if (empty($ca_cert)) {
+            phpCAS::setNoCasServerValidation();
+        } else {
+            phpCAS::setCasServerCACert($ca_cert, true);
+        }
         return true;
     }
 
